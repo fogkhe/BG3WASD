@@ -3,6 +3,7 @@
 #include "InputFaker.hpp"
 #include "Settings.hpp"
 #include "State.hpp"
+#include "WorldInputUI.hpp"
 
 using enum CommandId;
 
@@ -16,10 +17,31 @@ char TickInputSystemHook::OverrideFunc(int64_t a1, float* a2)
     auto* state = State::GetSingleton();
     auto* settings = Settings::GetSingleton();
 
+    const bool world_input_blocked = WorldInputUI::IsBlocked();
+    const bool world_input_changed = state->is_world_input_blocked.exchange(world_input_blocked) !=
+                                     world_input_blocked;
+    if (world_input_changed)
+    {
+        state->is_camera_rotation_toggle_dirty = true;
+        INFO("World UI input: {}.", world_input_blocked ? "blocked" : "restored");
+    }
+
     state->UpdateBlockCancelActionStoppingMovementPatch();
     InputFaker::ProcessQueuedCommands();
 
-    if (state->is_camera_rotation_toggle_dirty || state->is_camera_rotation_toggle_very_dirty)
+    if (world_input_blocked)
+    {
+        if (world_input_changed || state->IsRotating())
+        {
+            // The game can stop dispatching camera commands before the rotation-release hook runs.
+            state->EnableCameraRotation(false);
+            state->SetInternalCameraRotationState(false);
+            state->OverrideCursor(false);
+        }
+        state->is_camera_rotation_toggle_dirty = false;
+        state->is_camera_rotation_toggle_very_dirty = false;
+    }
+    else if (state->is_camera_rotation_toggle_dirty || state->is_camera_rotation_toggle_very_dirty)
     {
         if (state->IsCameraRotationToggled())
         {

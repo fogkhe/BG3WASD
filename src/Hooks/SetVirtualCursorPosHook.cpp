@@ -28,6 +28,10 @@ QWORD* SetVirtualCursorPosHook::OverrideFunc(int64_t* self, char* a2, int* a3)
     {
     case VirtualCursorState::OVERRIDE:
         {
+            if (state->is_world_input_blocked)
+            {
+                break;
+            }
             int w = 0, h = 0;
             SDL_GetWindowSize(state->sdl_window, &w, &h);
 

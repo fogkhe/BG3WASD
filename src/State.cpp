@@ -30,7 +30,7 @@ void State::ToggleCameraRotation()
 // block the mod hotkeys to prevent unintended actions.
 bool State::IsPlayerInputBlocked()
 {
-    return is_context_menu_open || is_menu_open || is_in_dialog || IsInMainMenu() ||
+    return is_world_input_blocked || is_context_menu_open || is_menu_open || is_in_dialog || IsInMainMenu() ||
            is_in_photomode || is_loot_window_open;
 }
 
@@ -65,7 +65,7 @@ void State::OverrideCursor(bool in_value)
     should_override_cursor = in_value;
 }
 
-bool State::ShouldOverrideCursor() { return should_override_cursor; }
+bool State::ShouldOverrideCursor() { return should_override_cursor && !is_world_input_blocked; }
 
 // This patch changes the rotation cursor from the two arrow thingy to a crosshair.
 void State::OverrideRotationCursorIcon(bool enabled)
