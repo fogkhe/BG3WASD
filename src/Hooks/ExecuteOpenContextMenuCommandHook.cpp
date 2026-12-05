@@ -17,6 +17,11 @@ int64_t ExecuteOpenContextMenuCommandHook::OverrideFunc(int64_t a1, int64_t a2, 
     auto* state = State::GetSingleton();
     auto* settings = Settings::GetSingleton();
 
+    if (state->is_targeting)
+    {
+        return OriginalFunc(a1, a2, command, a4, a5);
+    }
+
     if (command->id == ActionCancel)
     {
         // This block is for the feature "pressing any movement key while interact move mode is active, will cancel

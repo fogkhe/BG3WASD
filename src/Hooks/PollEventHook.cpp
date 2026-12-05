@@ -20,27 +20,27 @@ int64_t PollEventHook::OverrideFunc(int64_t a1)
     auto* state = State::GetSingleton();
     auto* settings = Settings::GetSingleton();
 
-    const std::lock_guard<std::mutex> lock(state->override_cursor_mutex);
-    if (state->ShouldOverrideCursor())
     {
-        if (!state->cursor_overriden_last_frame)
+        const std::lock_guard<std::mutex> lock(state->override_cursor_mutex);
+        const bool override_cursor = state->ShouldOverrideCursor();
+        if (override_cursor)
         {
-            SDL_SetRelativeMouseMode(SDL_TRUE);
-            state->virtual_cursor_state = VirtualCursorState::REQUEST_OVERRIDE;
-        }
+            if (!state->cursor_overriden_last_frame)
+            {
+                SDL_SetRelativeMouseMode(SDL_TRUE);
+                state->virtual_cursor_state = VirtualCursorState::REQUEST_OVERRIDE;
+            }
 
-        constexpr int DISTANCE_THRESHOLD_SQUARED = 6 * 6;
-        if (state->virtual_cursor_state == VirtualCursorState::REQUEST_OVERRIDE &&
-            DistanceSquaredBetweenPoints(state->cursor_position_to_restore,
-                state->virtual_cursor_position) > DISTANCE_THRESHOLD_SQUARED)
-        {
-            state->virtual_cursor_state = VirtualCursorState::OVERRIDE;
-            InputFaker::SendMouseMotion(0, 0);  // force cursor update
+            constexpr int DISTANCE_THRESHOLD_SQUARED = 6 * 6;
+            if (state->virtual_cursor_state == VirtualCursorState::REQUEST_OVERRIDE &&
+                DistanceSquaredBetweenPoints(state->cursor_position_to_restore,
+                    state->virtual_cursor_position) > DISTANCE_THRESHOLD_SQUARED)
+            {
+                state->virtual_cursor_state = VirtualCursorState::OVERRIDE;
+                InputFaker::SendMouseMotion(0, 0);  // force cursor update
+            }
         }
-    }
-    else
-    {
-        if (state->cursor_overriden_last_frame)
+        else if (state->cursor_overriden_last_frame)
         {
             POINT p = state->cursor_position_to_restore;
             SDL_WarpMouseInWindow(state->sdl_window, (int)p.x, (int)p.y);
@@ -49,8 +49,9 @@ int64_t PollEventHook::OverrideFunc(int64_t a1)
             state->virtual_cursor_state = VirtualCursorState::END_OVERRIDE;
             InputFaker::SendMouseMotion(0, 0);  // force cursor update
         }
+        state->cursor_overriden_last_frame = override_cursor;
     }
-    state->cursor_overriden_last_frame = state->ShouldOverrideCursor();
 
+    // Native polling may call rotation hooks that also lock the cursor state.
     return OriginalFunc(a1);
 }

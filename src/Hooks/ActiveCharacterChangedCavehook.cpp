@@ -1,5 +1,6 @@
 #include "ActiveCharacterChangedCavehook.hpp"
 #include "State.hpp"
+#include "TargetingCamera.hpp"
 
 void ActiveCharacterChangedCavehook::EnableSpecifically(intptr_t address_incl_offset)
 {
@@ -15,6 +16,10 @@ void ActiveCharacterChangedCavehook::Func(int64_t invalid, int64_t invalid2, int
 {
     auto state = State::GetSingleton();
 
+    if (state->active_character != character)
+    {
+        TargetingCamera::ResetActor();
+    }
     state->active_character = character;
     state->is_camera_rotation_toggle_very_dirty = true;
 }

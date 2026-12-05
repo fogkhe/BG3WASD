@@ -33,6 +33,7 @@ void Settings::Load() noexcept
         config.Bind(toggling_movement_mode_also_toggles_camera_rotation, FALSE);
         config.Bind(rotation_cursor_in_character_mode, "invisible");
         config.Bind(rotation_cursor_in_camera_mode, "invisible");
+        config.Bind(targeting_camera, FALSE);
 
         config.Bind(block_interact_move, FALSE);
         config.Bind(prevent_clicking_active_character, TRUE);
@@ -42,7 +43,13 @@ void Settings::Load() noexcept
     auto old_rotation_cursor_in_character_mode = *rotation_cursor_in_character_mode;
     auto old_rotation_cursor_in_camera_mode = *rotation_cursor_in_camera_mode;
 
+    targeting_camera.set_data(false);
     config.Load();
+    const bool targeting_enabled = *targeting_camera;
+    if (targeting_camera_enabled.exchange(targeting_enabled) != targeting_enabled)
+    {
+        INFO("Targeting camera setting: {}.", targeting_enabled ? "enabled" : "disabled");
+    }
 
     auto* state = State::GetSingleton();
 

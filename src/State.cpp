@@ -17,7 +17,7 @@ using enum CommandId;
 // the camera rotation should be disengaged.
 bool State::IsCameraRotationToggled()
 {
-    return is_camera_rotation_toggled && !IsPlayerInputBlocked();
+    return is_camera_rotation_toggled && !IsPlayerInputBlocked() && !is_targeting;
 }
 
 void State::ToggleCameraRotation()
@@ -65,7 +65,10 @@ void State::OverrideCursor(bool in_value)
     should_override_cursor = in_value;
 }
 
-bool State::ShouldOverrideCursor() { return should_override_cursor && !is_world_input_blocked; }
+bool State::ShouldOverrideCursor()
+{
+    return should_override_cursor && !is_world_input_blocked && !is_targeting;
+}
 
 // This patch changes the rotation cursor from the two arrow thingy to a crosshair.
 void State::OverrideRotationCursorIcon(bool enabled)
@@ -125,7 +128,7 @@ bool State::IsCurrentlyInteractMoving() { return currently_interact_moving; }
 
 void State::SetMovementModeToggled(bool in_value)
 {
-    if (GetRotationCursorTypeInCurrentMode() == RotationCursorType::VANILLA && IsRotating() &&
+    if (!is_targeting && GetRotationCursorTypeInCurrentMode() == RotationCursorType::VANILLA && IsRotating() &&
         !is_camera_rotation_toggled)
     {
         dont_restart_camera = true;
@@ -138,7 +141,7 @@ void State::SetMovementModeToggled(bool in_value)
 
 void State::SetMovementModeHeld(bool in_value)
 {
-    if (GetRotationCursorTypeInCurrentMode() == RotationCursorType::VANILLA && IsRotating() &&
+    if (!is_targeting && GetRotationCursorTypeInCurrentMode() == RotationCursorType::VANILLA && IsRotating() &&
         !is_camera_rotation_toggled)
     {
         dont_restart_camera = true;
@@ -215,7 +218,7 @@ void State::UpdateMovementMode()
     if (*settings->toggling_movement_mode_also_toggles_camera_rotation)
     {
         bool old_is_camera_rotation_toggled = is_camera_rotation_toggled;
-        is_camera_rotation_toggled = is_character_movement;
+        is_camera_rotation_toggled = movement_mode_toggled ^ movement_mode_held;
         if (old_is_camera_rotation_toggled != is_camera_rotation_toggled)
         {
             is_camera_rotation_toggle_dirty = true;
@@ -225,6 +228,11 @@ void State::UpdateMovementMode()
 
 void State::RestartCameraRotation()
 {
+    if (is_targeting)
+    {
+        return;
+    }
+
     if (dont_restart_camera == true)
     {
         EnableCameraRotation(false);
@@ -256,6 +264,11 @@ void State::CenterCamera() { frames_to_hold_forward_to_center_camera = 10; }
 
 RotationCursorType State::GetRotationCursorTypeInCurrentMode()
 {
+    if (is_targeting)
+    {
+        return RotationCursorType::VANILLA;
+    }
+
     if (IsCharacterMovementMode())
     {
         return rotation_cursor_in_character_mode;
@@ -266,6 +279,9 @@ RotationCursorType State::GetRotationCursorTypeInCurrentMode()
     }
 }
 
-bool State::IsCharacterMovementMode() { return movement_mode_toggled ^ movement_mode_held; }
+bool State::IsCharacterMovementMode()
+{
+    return !is_targeting && (movement_mode_toggled ^ movement_mode_held);
+}
 
 bool State::IsMovementModeToggled() { return movement_mode_toggled; }

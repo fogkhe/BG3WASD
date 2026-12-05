@@ -42,6 +42,7 @@ public:
     Boolean prevent_clicking_camera_occluders{ "PreventClickingCameraOccluders", "Miscellaneous" };
 
     void Load() noexcept;
+    bool IsTargetingCameraEnabled() const noexcept { return targeting_camera_enabled.load(); }
     std::vector<std::string> GetBoundKeycombos(std::string setting);
 
 private:
@@ -49,6 +50,8 @@ private:
 
     TomlConfig config = COMPILE_PROXY("NativeMods/BG3WASD.toml"sv);
     bool first_time_loaded = true;
+    Boolean targeting_camera{ "ReleaseCameraDuringTargeting", "CameraRotation" };
+    std::atomic<bool> targeting_camera_enabled = false;
 
     // For performance reasons, we convert this into an enum and store it in the State.
     String rotation_cursor_in_character_mode{ "CharacterMovementRotationCursor", "CameraRotation" };

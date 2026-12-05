@@ -62,6 +62,10 @@ TogglingMovementModeAlsoTogglesCameraRotation = false
 # and when you switch to Camera movement mode, the mod will toggle off camera rotation.
 # [true, false]
 
+ReleaseCameraDuringTargeting = false
+# Temporarily frees the cursor and switches WASD to camera movement while aiming an action.
+# Applies to jumps, selecting targets and choosing ground locations.
+
 
 [Miscellaneous]
 

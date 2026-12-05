@@ -52,6 +52,7 @@
 #include "Settings.hpp"
 #include "SettingsListener.hpp"
 #include "State.hpp"
+#include "TargetingCamera.hpp"
 #include "VersionInfo.hpp"
 
 BOOL APIENTRY DllMain(HMODULE a_hModule, DWORD a_ul_reason_for_call, LPVOID a_lpReserved)
@@ -141,6 +142,7 @@ BOOL APIENTRY DllMain(HMODULE a_hModule, DWORD a_ul_reason_for_call, LPVOID a_lp
 
         if (core_is_valid)
         {
+            TargetingCamera::Init();
             InputHook::Enable(a_hModule);
         }
 

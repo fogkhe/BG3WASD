@@ -40,6 +40,7 @@ public:
     bool is_in_dialog = false;
 
     std::atomic<bool> is_world_input_blocked = false;
+    std::atomic<bool> is_targeting = false;
 
     // Keeps track of whether at least 1 loot window is open.
     bool is_loot_window_open = false;

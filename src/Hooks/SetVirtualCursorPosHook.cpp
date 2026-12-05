@@ -28,7 +28,7 @@ QWORD* SetVirtualCursorPosHook::OverrideFunc(int64_t* self, char* a2, int* a3)
     {
     case VirtualCursorState::OVERRIDE:
         {
-            if (state->is_world_input_blocked)
+            if (state->is_world_input_blocked || state->is_targeting)
             {
                 break;
             }

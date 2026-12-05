@@ -17,7 +17,7 @@ WORD* ExecuteCastAbilityCommandHook::OverrideFunc(WORD* a1, Command* command, ui
 {
     auto* state = State::GetSingleton();
 
-    if (command->id == ActionCancel)
+    if (command->id == ActionCancel && !state->is_targeting)
     {
         if (command->new_pressed)
         {
